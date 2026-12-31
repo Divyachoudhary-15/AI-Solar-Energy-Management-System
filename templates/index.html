@@ -1,0 +1,960 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Solar Energy Management System</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 245px;
+            background: #102b24;
+            color: white;
+            padding: 28px 18px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: bold;
+            margin-bottom: 42px;
+            line-height: 1.5;
+        }
+
+        .brand span {
+            color: #4ade80;
+        }
+
+        .nav-title {
+            color: #94a3b8;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            margin: 25px 10px 12px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 13px 14px;
+            margin-bottom: 7px;
+            border-radius: 9px;
+            color: #d1fae5;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #245c45;
+            color: white;
+        }
+
+        .sidebar-note {
+            margin-top: 50px;
+            padding: 14px;
+            background: #1b4436;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #bbf7d0;
+            line-height: 1.7;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+            color: #142f26;
+        }
+
+        .topbar p {
+            color: #64748b;
+            margin-top: 6px;
+            font-size: 14px;
+        }
+
+        .live-badge {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 9px 15px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* USER AND LOGOUT */
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .user-name {
+            color: #334155;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 10px 17px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #b91c1c;
+        }
+
+        .section-heading {
+            font-size: 19px;
+            margin: 28px 0 17px;
+            color: #1e293b;
+        }
+
+        /* CARDS */
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 23px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px rgba(15, 23, 42, 0.05);
+            border: 1px solid #edf1f5;
+        }
+
+        .card-label {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .card-value {
+            font-size: 27px;
+            font-weight: 700;
+            margin-top: 15px;
+            color: #172f26;
+        }
+
+        .card-unit {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .card-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            margin-bottom: 17px;
+        }
+
+        .green-icon {
+            background: #dcfce7;
+        }
+
+        .blue-icon {
+            background: #dbeafe;
+        }
+
+        .yellow-icon {
+            background: #fef3c7;
+        }
+
+        .purple-icon {
+            background: #ede9fe;
+        }
+
+        .analytics-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .analytics-grid .card-value {
+            font-size: 23px;
+        }
+
+        /* SECTIONS */
+
+        .panel {
+            background: white;
+            padding: 25px;
+            margin-top: 23px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px rgba(15, 23, 42, 0.05);
+            border: 1px solid #edf1f5;
+        }
+
+        .panel h2 {
+            font-size: 19px;
+            margin-bottom: 12px;
+        }
+
+        .muted {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* WEATHER */
+
+        .weather-box {
+            background: linear-gradient(110deg, #123c31, #23734d);
+            color: white;
+            border-radius: 14px;
+            padding: 24px;
+            margin-top: 23px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .weather-box h2 {
+            font-size: 19px;
+            margin-bottom: 10px;
+        }
+
+        .weather-temp {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .weather-detail {
+            color: #d1fae5;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        /* OPTIMIZATION */
+
+        .optimization {
+            border-left: 5px solid #16a34a;
+        }
+
+        .status {
+            display: inline-block;
+            background: #dcfce7;
+            color: #15803d;
+            padding: 9px 14px;
+            border-radius: 7px;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        .suggestion {
+            color: #475569;
+            line-height: 1.7;
+            margin: 8px 0 18px;
+        }
+
+        button {
+            background: #15803d;
+            color: white;
+            padding: 12px 19px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #166534;
+        }
+
+        /* BATTERY */
+
+        .battery-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .battery-grid .card {
+            background: #f0fdf4;
+        }
+
+        .battery-grid .card-value {
+            color: #166534;
+            font-size: 23px;
+        }
+
+        .progress-track {
+            background: #dcfce7;
+            height: 12px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            background: #16a34a;
+            height: 100%;
+            border-radius: 20px;
+            width: {{ ((stored_energy / battery_capacity * 100) if battery_capacity else 0) | round(1) }}%;
+        }
+
+        /* FORM */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px #dcfce7;
+        }
+
+        .form-button {
+            margin-top: 20px;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* CHART */
+
+        .chart-container {
+            height: 350px;
+            width: 100%;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 28px 10px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 1050px) {
+            .analytics-grid,
+            .battery-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 750px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+
+            .nav-title,
+            .sidebar-note {
+                display: none;
+            }
+
+            .nav-link {
+                display: inline-block;
+                margin: 4px;
+                padding: 9px;
+            }
+
+            .main {
+                padding: 18px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .analytics-grid,
+            .battery-grid,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar h1 {
+                font-size: 22px;
+            }
+
+            .chart-container {
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            ☀ SOLAR <span>ENERGY</span>
+            <p style="font-size:11px;color:#a7f3d0;font-weight:normal;">
+                MANAGEMENT SYSTEM
+            </p>
+        </div>
+
+        <div class="nav-title">MAIN MENU</div>
+
+        <a href="#dashboard" class="nav-link active">▦ Dashboard</a>
+        <a href="#analytics" class="nav-link">▤ Analytics</a>
+        <a href="#weather" class="nav-link">☁ Weather</a>
+        <a href="#optimization" class="nav-link">⚡ Optimization</a>
+        <a href="#battery" class="nav-link">▣ Battery Storage</a>
+        <a href="#add-record" class="nav-link">＋ Add Record</a>
+
+        <div class="sidebar-note">
+            <strong>AI Solar System</strong>
+            <p>Smart solar forecasting and sustainable energy management.</p>
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+        <header class="topbar" id="dashboard">
+
+            <div>
+                <h1>Solar Energy Dashboard</h1>
+                <p>Monitor, analyze and optimize your solar energy.</p>
+            </div>
+
+            <!-- USER NAME AND LOGOUT BUTTON -->
+
+            <div class="user-actions">
+
+                <span class="user-name">
+                    Welcome, {{ user_name }}
+                </span>
+
+                <div class="live-badge">
+                    ● SYSTEM ACTIVE
+                </div>
+
+                <a href="/logout"
+                   class="logout-btn"
+                   onclick="return confirm('Are you sure you want to logout?');">
+                    ↪ Logout
+                </a>
+
+            </div>
+
+        </header>
+
+        <!-- CURRENT ENERGY -->
+
+        <h2 class="section-heading">Energy Overview</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <div class="card-icon green-icon">☀</div>
+                <div class="card-label">Solar Generation</div>
+                <div class="card-value">
+                    {{ generation }} <span class="card-unit">kWh</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon blue-icon">⚡</div>
+                <div class="card-label">Electricity Consumption</div>
+                <div class="card-value">
+                    {{ consumption }} <span class="card-unit">kWh</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon yellow-icon">🤖</div>
+                <div class="card-label">AI Predicted Energy</div>
+                <div class="card-value">
+                    {{ prediction }} <span class="card-unit">kWh</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ANALYTICS -->
+
+        <section id="analytics">
+
+            <h2 class="section-heading">Solar Energy Analytics</h2>
+
+            <div class="cards analytics-grid">
+
+                <div class="card">
+                    <div class="card-icon green-icon">☀</div>
+                    <div class="card-label">Total Generation</div>
+                    <div class="card-value">
+                        {{ total_generation }}
+                        <span class="card-unit">kWh</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon blue-icon">⚡</div>
+                    <div class="card-label">Total Consumption</div>
+                    <div class="card-value">
+                        {{ total_consumption }}
+                        <span class="card-unit">kWh</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon purple-icon">▥</div>
+                    <div class="card-label">Average Generation</div>
+                    <div class="card-value">
+                        {{ average_generation }}
+                        <span class="card-unit">kWh</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon yellow-icon">★</div>
+                    <div class="card-label">Highest Generation</div>
+                    <div class="card-value">
+                        {{ highest_generation }}
+                        <span class="card-unit">kWh</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- WEATHER -->
+
+        <section id="weather" class="weather-box">
+
+            <div>
+                <h2>☁ Live Weather Information</h2>
+
+                <div class="weather-detail">
+                    City: {{ weather.city }}
+                </div>
+
+                <div class="weather-detail">
+                    Condition: {{ weather.weather }}
+                </div>
+            </div>
+
+            <div>
+                <div class="weather-temp">
+                    {% if weather.temperature is not none %}
+                        {{ weather.temperature }} °C
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </div>
+
+                <div class="weather-detail">
+                    Humidity:
+                    {{ weather.humidity if weather.humidity is not none else 'N/A' }}%
+                </div>
+            </div>
+
+        </section>
+
+        <!-- OPTIMIZATION -->
+
+        <section id="optimization" class="panel optimization">
+
+            <h2>⚡ Energy Optimization</h2>
+
+            <p class="muted">
+                Comparison of solar energy generation and electricity consumption.
+            </p>
+
+            <p style="margin-top:18px;">
+                Energy Difference:
+                <strong>{{ difference }} kWh</strong>
+            </p>
+
+            <div class="status">{{ status }}</div>
+
+            <p class="suggestion">
+                <strong>Smart Suggestion:</strong> {{ suggestion }}
+            </p>
+
+            <button onclick="location.reload()">
+                ↻ Refresh Dashboard
+            </button>
+
+        </section>
+
+        <!-- BATTERY -->
+
+        <section id="battery" class="panel">
+
+            <h2>▣ Battery Storage Optimization</h2>
+
+            <p class="muted">
+                Estimated battery storage based on available surplus solar energy.
+            </p>
+
+            <div class="cards battery-grid" style="margin-top:20px;">
+
+                <div class="card">
+                    <div class="card-label">Battery Capacity</div>
+                    <div class="card-value">{{ battery_capacity }} kWh</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Estimated Stored Energy</div>
+                    <div class="card-value">{{ stored_energy }} kWh</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Remaining Extra Energy</div>
+                    <div class="card-value">{{ remaining_energy }} kWh</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Energy Shortage</div>
+                    <div class="card-value">{{ energy_shortage }} kWh</div>
+                </div>
+
+            </div>
+
+            <p class="muted" style="margin-top:22px;">
+                Battery Storage Level
+            </p>
+
+            <div class="progress-track">
+                <div class="progress-fill"></div>
+            </div>
+
+            <p class="muted" style="margin-top:16px;">
+                Note: Battery storage is an estimated calculation.
+                Actual storage depends on battery charge level,
+                efficiency and inverter capacity.
+            </p>
+
+        </section>
+
+        <!-- ADD RECORD -->
+
+        <section id="add-record" class="panel">
+
+            <h2>＋ Add New Solar Record</h2>
+
+            <p class="muted">
+                Enter daily solar energy information to update the database.
+            </p>
+
+            <form id="solarForm" style="margin-top:22px;">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Day</label>
+                        <input type="number" id="day" min="1"
+                               required placeholder="Example: 13">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sunlight Hours</label>
+                        <input type="number" id="sunlight" min="0"
+                               step="any" required placeholder="Example: 7">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Temperature (°C)</label>
+                        <input type="number" id="temperature"
+                               step="any" required placeholder="Example: 30">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Solar Generation (kWh)</label>
+                        <input type="number" id="solar_generation"
+                               min="0" step="any" required placeholder="Example: 35">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Electricity Consumption (kWh)</label>
+                        <input type="number" id="consumption"
+                               min="0" step="any" required placeholder="Example: 28">
+                    </div>
+
+                </div>
+
+                <button type="submit" class="form-button">
+                    Save Solar Record
+                </button>
+
+            </form>
+
+            <p id="message"></p>
+
+        </section>
+
+        <!-- CHART -->
+
+        <section class="panel">
+
+            <h2>📊 Solar Generation vs Electricity Consumption</h2>
+
+            <p class="muted">
+                Daily Energy Comparison (kWh)
+            </p>
+
+            <div class="chart-container">
+                <canvas id="solarChart"></canvas>
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+
+        <footer class="footer">
+            AI-Based Smart Solar Energy Forecasting and Optimization System
+            <br>
+            MCA Minor Project | Sustainable Energy Management
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+
+    // DATABASE DATA FROM FASTAPI
+
+    const days = {{ days | tojson }};
+    const generationData = {{ generation_data | tojson }};
+    const consumptionData = {{ consumption_data | tojson }};
+
+    // CREATE CHART
+
+    const ctx = document.getElementById("solarChart");
+
+    new Chart(ctx, {
+
+        type: "bar",
+
+        data: {
+
+            labels: days.map(day => "Day " + day),
+
+            datasets: [
+
+                {
+                    label: "Solar Generation",
+                    data: generationData,
+                    backgroundColor: "#22c55e",
+                    borderRadius: 5
+                },
+
+                {
+                    label: "Electricity Consumption",
+                    data: consumptionData,
+                    backgroundColor: "#3b82f6",
+                    borderRadius: 5
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "top"
+                }
+            },
+
+            scales: {
+
+                y: {
+                    beginAtZero: true,
+
+                    title: {
+                        display: true,
+                        text: "Energy (kWh)"
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // SAVE RECORD TO MYSQL
+
+    document.getElementById("solarForm").addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            const record = {
+
+                day: Number(document.getElementById("day").value),
+
+                sunlight: Number(document.getElementById("sunlight").value),
+
+                temperature: Number(document.getElementById("temperature").value),
+
+                solar_generation: Number(
+                    document.getElementById("solar_generation").value
+                ),
+
+                consumption: Number(
+                    document.getElementById("consumption").value
+                )
+
+            };
+
+            const message = document.getElementById("message");
+
+            const submitButton = this.querySelector(
+                "button[type='submit']"
+            );
+
+            submitButton.disabled = true;
+            submitButton.innerText = "Saving...";
+
+            try {
+
+                const response = await fetch("/save-record", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(record)
+
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.detail || "Unable to save record"
+                    );
+                }
+
+                message.style.color = "#15803d";
+
+                message.innerText =
+                    "✓ Solar Record Saved Successfully!";
+
+                document.getElementById("solarForm").reset();
+
+                setTimeout(function() {
+                    window.location.href = "/dashboard";
+                }, 1000);
+
+            }
+
+            catch(error) {
+
+                message.style.color = "#dc2626";
+
+                message.innerText = "Error: " + error.message;
+
+                submitButton.disabled = false;
+
+                submitButton.innerText = "Save Solar Record";
+
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+</html>
+```

@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Panel Status</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            width: 380px;
+            max-width: 90%;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 18px #ccc;
+        }
+        h2 { color: #176b45; }
+        p { color: #555; line-height: 1.5; }
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 14px;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+            color: white;
+        }
+        .yes { background: #16834e; }
+        .no { background: #2878b9; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>☀ Solar Energy System</h2>
+
+    <h3>Does your home have solar panels installed?</h3>
+
+    <p>Select an option to continue.</p>
+
+    <form action="/solar-choice" method="post">
+        <button class="yes" type="submit" name="has_solar" value="yes">
+            Yes, Solar Panels Installed
+        </button>
+
+        <button class="no" type="submit" name="has_solar" value="no">
+            No, Solar Panels Not Installed
+        </button>
+    </form>
+</div>
+
+</body>
+</html>
